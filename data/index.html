@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DC Motor Speed Control Web Server</title>
+    <style>
+      body {
+        background-color: beige;
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        text-align: center;
+      }
+      .control_r {
+        padding: 5%;
+      }
+      .sinalizacao {
+        font-size: 1.5rem;
+      }
+      .slidecontainer {
+        width: 100%;
+      }
+
+      .slider {
+        -webkit-appearance: none;
+        width: 60%;
+        height: 15px;
+
+        border-radius: 5px;
+        background: #d3d3d3;
+        outline: none;
+        opacity: 0.7;
+        -webkit-transition: 0.2s;
+        transition: opacity 0.2s;
+      }
+
+      .slider:hover {
+        opacity: 1;
+      }
+
+      .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: #04aa6d;
+        cursor: pointer;
+      }
+
+      .slider::-moz-range-thumb {
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: #04aa6d;
+        cursor: pointer;
+      }
+      .button {
+        color: white;
+        background-color: #707ea0;
+        border: none;
+        outline: none;
+        padding: 7px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px,
+          rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Car-Robot- ESP32- Control Web Server</h1>
+    <div class="sinalizacao">
+      <span>Direção Atual:</span>
+      <span id="status">Sem Direção</span>
+    </div>
+    <div class="control_r">
+      <div>
+        <button onclick="Controle_Remoto('Frente')">
+          <img src="frente.png" />
+        </button>
+      </div>
+      <div>
+        <button onclick="Controle_Remoto('Esquerda')">
+          <img src="esquerda.png" />
+        </button>
+        <button onclick="Controle_Remoto('Parar')">
+          <img src="stop.png" />
+        </button>
+        <button onclick="Controle_Remoto('Direita')">
+          <img src="direita.png" />
+        </button>
+      </div>
+      <div>
+        <button onclick="Controle_Remoto('Voltar')">
+          <img src="inferior.png" />
+        </button>
+      </div>
+    </div>
+    <div class="slidecontainer">
+      <input
+        type="range"
+        min="1"
+        max="255"
+        value="125"
+        class="slider"
+        id="myRange"
+      />
+      <p>Value: <span id="demo"></span></p>
+    </div>
+    <div class="btn">
+      <button class="button" type="button"  onclick="updateVelocidade()">
+        Mudar Velocidade 
+      </button>
+     
+    </div>
+    <script>
+      function Controle_Remoto(value) {
+        document.getElementById("status").innerHTML = value;
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("GET", "/controle?direcao=" + value, true);
+        xhttp.send();
+      }
+      var slider = document.getElementById("myRange");
+      var output = document.getElementById("demo");
+      output.innerHTML = slider.value;
+
+      slider.oninput = function () {
+        output.innerHTML = this.value;
+      };
+      function updateVelocidade() {
+  var slider_value = document.getElementById("myRange").value;
+  console.log(slider_value);
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "/slider?value="+slider_value, true);
+  xhr.send();
+}
+    </script>
+  </body>
+</html>
